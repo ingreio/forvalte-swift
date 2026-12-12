@@ -5,7 +5,7 @@ Swift client for the Forvalte billing API: purchase flow, offline license verifi
 ## Install
 
 ```swift
-.package(url: "https://github.com/ingreio/forvalte-swift", from: "0.1.0")
+.package(url: "https://github.com/ingreio/forvalte-swift", from: "1.0.0")
 ```
 
 Swift Package Manager is git-native; no registry is involved.
