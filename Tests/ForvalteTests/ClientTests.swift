@@ -37,6 +37,32 @@ final class ClientTests: XCTestCase {
         XCTAssertEqual(ForvalteClient.escape("Az09-._~"), "Az09-._~")
     }
 
+    func testIdentifyRequestAndOptionalFields() async throws {
+        reply(#"{"id":"a/b ?c#é"}"#)
+        let id = try await client(userToken: "oidc.jwt").identify(customerId: "a/b ?c#é")
+        XCTAssertEqual(id, IdentifiedCustomer(id: "a/b ?c#é"))
+        var req = StubProtocol.seen.last!
+        XCTAssertEqual(req.httpMethod, "PUT")
+        XCTAssertEqual(req.url?.absoluteString, "https://forvalte.test/v1/customers/a%2Fb%20%3Fc%23%C3%A9")
+        XCTAssertEqual(req.value(forHTTPHeaderField: "Authorization"), "Bearer sk_secret")
+        XCTAssertEqual(req.value(forHTTPHeaderField: "X-Forvalte-User-Token"), "oidc.jwt")
+        XCTAssertNil(req.value(forHTTPHeaderField: "Idempotency-Key"))
+        var body = try JSONSerialization.jsonObject(with: req.httpBody!) as! [String: Any]
+        XCTAssertTrue(body.isEmpty)
+
+        reply(#"{"id":"c"}"#)
+        _ = try await client().identify(customerId: "c", name: "Ada")
+        req = StubProtocol.seen.last!
+        body = try JSONSerialization.jsonObject(with: req.httpBody!) as! [String: Any]
+        XCTAssertEqual(body["name"] as? String, "Ada")
+        XCTAssertNil(body["email"])
+
+        _ = try await client().identify(customerId: "c", name: "", email: "")
+        body = try JSONSerialization.jsonObject(with: StubProtocol.seen.last!.httpBody!) as! [String: Any]
+        XCTAssertEqual(body["name"] as? String, "")
+        XCTAssertEqual(body["email"] as? String, "")
+    }
+
     func testAuthHeaders() async throws {
         reply(#"{"plan":"p","status":"active"}"#)
         _ = try await client().entitlement(customerId: "c")

@@ -52,6 +52,12 @@ public struct ForvalteClient: Sendable, CustomStringConvertible, CustomDebugStri
     }
 
     public func offerings() async throws -> OfferingsResponse { try await send("GET", "/v1/offerings") }
+    /// Records or updates a customer's external ID and optional profile fields at signup, login, or backfill.
+    /// Omitted (`nil`) fields preserve stored values; empty strings (`""`) clear them.
+    public func identify(customerId: String, name: String? = nil, email: String? = nil) async throws -> IdentifiedCustomer {
+        struct Body: Encodable { var name: String?, email: String? }
+        return try await send("PUT", customer(customerId, ""), body: Body(name: name, email: email))
+    }
     public func entitlement(customerId: String) async throws -> Entitlement { try await send("GET", customer(customerId, "/entitlement")) }
     public func purchaseContext(customerId: String, request: PurchaseContextRequest, key: IdempotencyKey = .random()) async throws -> PurchaseContext {
         try await send("POST", customer(customerId, "/purchase-contexts"), key: key, body: request)

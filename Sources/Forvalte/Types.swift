@@ -85,6 +85,10 @@ public struct Offering: Codable, Sendable, Equatable {
     public var capacity: CapacityRange?
 }
 public struct OfferingsResponse: Codable, Sendable, Equatable { public var offerings: [Offering] }
+public struct IdentifiedCustomer: Codable, Sendable, Equatable {
+    public var id: String
+    public init(id: String) { self.id = id }
+}
 
 public struct LicenseKeysResponse: Codable, Sendable, Equatable { public var keys: [PublicKeyEntry] }
 
